@@ -224,6 +224,23 @@ class PreviewPublisherTests(unittest.TestCase):
             "token", lambda *_: live_pr(req, live_state),
         )
 
+    def test_comment_state_survives_first_build_and_close(self):
+        path = self.pages / ".preview-state/pr/19.json"
+        path.parent.mkdir(parents=True)
+        index = {"bot_comment_id": 42, "approval": {
+            "comment_id": 43, "created_at": "2026-09-29T12:00:00Z", "active": True}}
+        path.write_text(json.dumps({"comment_state": index}))
+        self.assertEqual(self.apply(request())["status"], "success")
+        self.assertEqual(json.loads(path.read_text())["comment_state"], index)
+        closed = request(updated="2026-10-02T12:00:00Z", action="delete", run_id=102)
+        outcome = publisher.publish(closed, self.pages, self.archive, self.firmware,
+                                    self.runtime, self.trusted, "deleted", SERVICE, SIM_SHA,
+                                    102, 1, "", "token", lambda *_: live_pr(closed, "closed"))
+        self.assertEqual(outcome["status"], "deleted")
+        stored = json.loads(path.read_text())["comment_state"]
+        self.assertFalse(stored["approval"]["active"])
+        self.assertEqual(stored["bot_comment_id"], 42)
+
     def test_fork_source_publishes_correct_preview_firmware_and_status(self):
         result = self.apply(request())
         preview = self.pages / f"pr/19/{SHA}"
