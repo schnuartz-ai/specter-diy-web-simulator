@@ -1,0 +1,17 @@
+{
+  "base_ref": "master",
+  "base_repository": "schnuartz-ai/specter-diy",
+  "base_sha": "2274c82c9d33cbc3871a015ab154b77f09a16e82",
+  "head_ref": "fix/reject-orphan-sighash-single",
+  "head_repository": "schnuartz-ai/specter-diy",
+  "latest_action": "build",
+  "latest_request_id": "specter-pr-13-57d26eaf08f514e469eb5e69f15d8333dfb8a846-20261201190000-1",
+  "latest_source_sha": "57d26eaf08f514e469eb5e69f15d8333dfb8a846",
+  "latest_source_updated_at": "2026-11-26T17:13:02.000000Z",
+  "run_attempt": 1,
+  "simulator_repository": "schnuartz-ai/specter-diy-web-simulator",
+  "simulator_sha": "406b32dbcfe70f43eee5243dffe0b6777975c88e",
+  "status": "failure",
+  "successful_previews": [],
+  "workflow_run_id": 46691572572
+}
