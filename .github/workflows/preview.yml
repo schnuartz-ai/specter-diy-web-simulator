@@ -562,12 +562,18 @@ jobs:
           SIMULATOR_COMMIT: ${{ github.sha }}
           SIMULATOR_REPOSITORY: ${{ github.repository }}
         run: |
+          set +e
+          failed=0
           for test in simulator/web/tests/test-*.py; do
             if [[ "$test" == *test-browser-manifest.py ]]; then
               continue
             fi
             python3 "$test"
+            result=$?
+            echo "- $test: $([[ $result -eq 0 ]] && echo passed || echo failed)" >> "$GITHUB_STEP_SUMMARY"
+            if [[ $result -ne 0 ]]; then failed=1; fi
           done
+          exit "$failed"
       - name: Probe the PR-generated JavaScript with its matching PR WebAssembly
         id: pr_pair
         continue-on-error: true
@@ -625,6 +631,7 @@ jobs:
         run: |
           set +e
           failed=0
+          # Run the test:browser suite members separately so one failure does not hide later results.
           for test in test-demo-data.mjs test-site.mjs test-inspector.mjs test-qr.mjs test-camera.mjs test-card.mjs; do
             CI=true node "simulator/web/tests/$test"
             result=$?
