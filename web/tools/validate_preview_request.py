@@ -194,7 +194,7 @@ def main() -> None:
     inputs = json.loads(os.environ["PREVIEW_INPUTS_JSON"])
     expected_ref = f"refs/heads/{os.environ['DEFAULT_BRANCH']}"
     # Allow this single fork-only branch to exercise the upstream PR workflow.
-    test_ref = "refs/heads/codex/e2e-pr12-pr4-20261201"
+    test_ref = "refs/heads/codex/e2e-pr12-pr13-20261201"
     if os.environ.get("GITHUB_REF") not in (expected_ref, test_ref):
         raise ValueError("Preview requests must run from the Web Simulator default branch")
     result = validate_request(inputs, os.environ["GITHUB_REPOSITORY"],

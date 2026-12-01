@@ -174,6 +174,7 @@ jobs:
       firmware_name: ${{ steps.record_firmware.outputs.firmware_name }}
       firmware_build_result: ${{ steps.record_firmware.outcome }}
       browser_name: browser-preview-payload-${{ github.run_attempt }}
+      diagnostic_glue_name: pr-generated-browser-glue-${{ github.run_attempt }}
     env:
       BASE_REPOSITORY: ${{ needs.validate.outputs.base_repository }}
       BASE_SHA: ${{ needs.validate.outputs.base_sha }}
@@ -269,6 +270,17 @@ jobs:
           SIMULATOR_REPOSITORY: ${{ github.repository }}
           SIMULATOR_COMMIT: ${{ github.sha }}
         run: bash simulator/web/browser/build-browser.sh
+      - name: Stage PR-generated JavaScript for an isolated compatibility diagnostic
+        run: |
+          mkdir -p pr-generated-glue
+          cp "simulator/web/builds/$HEAD_REPOSITORY/$HEAD_SHA/micropython.js" pr-generated-glue/micropython.js
+      - name: Upload PR-generated JavaScript for the no-secret diagnostic only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-generated-browser-glue-${{ github.run_attempt }}
+          path: pr-generated-glue/micropython.js
+          if-no-files-found: error
+          retention-days: 1
       - name: Package allowlisted browser output
         run: python3 simulator/web/tools/package_browser.py
       - name: Upload browser build payload
@@ -489,6 +501,11 @@ jobs:
         with:
           name: ${{ needs.build.outputs.browser_name }}
           path: browser-artifact
+      - name: Download PR-generated JavaScript for the no-secret diagnostic
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ needs.build.outputs.diagnostic_glue_name }}
+          path: pr-generated-glue
       - name: Download firmware artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -537,6 +554,8 @@ jobs:
         run: |
           python3 -c 'from pathlib import Path; import os; from simulator.web.browser.verify_build import verify; verify(Path(os.environ["PAGES_DIR"]) / "pr" / os.environ["PR_NUMBER"] / "-".join((os.environ["EXPECTED_SHA"], os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])), os.environ["EXPECTED_SHA"], os.environ["SPECTER_SOURCE_REPOSITORY"], os.environ["SIMULATOR_COMMIT"], os.environ["SIMULATOR_REPOSITORY"])'
       - name: Run trusted Web Simulator Python and provenance tests
+        id: trusted_tests
+        continue-on-error: true
         env:
           EXPECTED_SHA: ${{ needs.validate.outputs.head_sha }}
           SPECTER_SOURCE_REPOSITORY: ${{ needs.validate.outputs.head_repository }}
@@ -549,18 +568,85 @@ jobs:
             fi
             python3 "$test"
           done
+      - name: Probe the PR-generated JavaScript with its matching PR WebAssembly
+        id: pr_pair
+        continue-on-error: true
+        env:
+          DIAGNOSTIC_BASE_URL: http://127.0.0.1:8766/
+        run: |
+          diagnostic="$RUNNER_TEMP/pr-generated-glue-preview"
+          source_preview="$PAGES_DIR/pr/$PR_NUMBER/$HEAD_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$diagnostic"
+          cp -a "$source_preview/." "$diagnostic/"
+          python3 - "$diagnostic" pr-generated-glue/micropython.js <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+          import sys
+
+          root = Path(sys.argv[1])
+          pointer_path = root / "browser/current.json"
+          pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+          build = root / pointer["build"]
+          manifest_path = build / "build-info.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          manifest["artifacts"].pop("micropython.js", None)
+          manifest.pop("trusted_runtime", None)
+          trusted_js = build / "micropython.js"
+          if trusted_js.is_symlink() or not trusted_js.is_file():
+              raise ValueError("Expected trusted JavaScript in the composed preview")
+          trusted_js.unlink()
+          data_names = ("micropython.wasm", "micropython.data")
+          digest = sha256("".join(manifest["artifacts"][name]["sha256"] for name in sorted(data_names)).encode()).hexdigest()
+          manifest["artifact_set_sha256"] = digest
+          pointer["version"] = digest[:16]
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          pointer_path.write_text(json.dumps(pointer, indent=2) + "\n", encoding="utf-8")
+          sys.path.insert(0, "simulator/web/browser")
+          from replace_glue import replace_glue
+          replace_glue(root, Path(sys.argv[2]))
+          PY
+          python3 -m http.server 8766 --directory "$diagnostic" > /tmp/specter-pr-glue.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            curl --fail --silent "$DIAGNOSTIC_BASE_URL" >/dev/null && break
+            sleep 1
+          done
+          CI=true TEST_BASE_URL="$DIAGNOSTIC_BASE_URL" node simulator/web/tests/test-qr.mjs
       - name: Serve the composed preview for browser and transport tests
         run: |
           python3 -m http.server 8765 --directory "$PAGES_DIR/pr/$PR_NUMBER/$HEAD_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > /tmp/specter-browser.log 2>&1 &
           echo $! > /tmp/specter-browser.pid
           for attempt in $(seq 1 30); do curl --fail --silent "$TEST_BASE_URL" >/dev/null && break; sleep 1; done
       - name: Run browser, compatibility, and network policy tests
+        id: browser_tests
+        continue-on-error: true
         run: |
-          CI=true npm run test:browser --prefix simulator/web
+          set +e
+          failed=0
+          for test in test-demo-data.mjs test-site.mjs test-inspector.mjs test-qr.mjs test-camera.mjs test-card.mjs; do
+            CI=true node "simulator/web/tests/$test"
+            result=$?
+            echo "- $test: $([[ $result -eq 0 ]] && echo passed || echo failed)" >> "$GITHUB_STEP_SUMMARY"
+            if [[ $result -ne 0 ]]; then failed=1; fi
+          done
           npm run test:provenance --prefix simulator/web
+          result=$?
+          echo "- provenance tests: $([[ $result -eq 0 ]] && echo passed || echo failed)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ $result -ne 0 ]]; then failed=1; fi
           npm run test:compat --prefix simulator/web
+          result=$?
+          echo "- compatibility tests: $([[ $result -eq 0 ]] && echo passed || echo failed)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ $result -ne 0 ]]; then failed=1; fi
           node simulator/web/tests/test-network-policy.mjs
+          result=$?
+          echo "- network policy tests: $([[ $result -eq 0 ]] && echo passed || echo failed)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ $result -ne 0 ]]; then failed=1; fi
+          exit "$failed"
       - name: Run pinned Virtual Host and USB transport tests
+        id: usb_tests
+        continue-on-error: true
         run: |
           usb_site="$RUNNER_TEMP/specter-usb-preview"
           mkdir -p "$usb_site"
@@ -574,6 +660,26 @@ jobs:
           for attempt in $(seq 1 30); do curl --silent --output /dev/null http://127.0.0.1:8788/ && break; sleep 1; done
           python3 simulator/web/tests/test-usb-vcp.py
           TEST_BASE_URL=http://127.0.0.1:8766/ node simulator/web/tests/test-usb-transport.mjs
+      - name: Summarize and enforce all E2E verification results
+        if: always()
+        env:
+          TRUSTED_TESTS: ${{ steps.trusted_tests.outcome }}
+          PR_PAIR: ${{ steps.pr_pair.outcome }}
+          BROWSER_TESTS: ${{ steps.browser_tests.outcome }}
+          USB_TESTS: ${{ steps.usb_tests.outcome }}
+        run: |
+          {
+            echo "| Verification | Result |"
+            echo "| --- | --- |"
+            echo "| Trusted provenance tests | $TRUSTED_TESTS |"
+            echo "| PR JavaScript + PR WebAssembly QR probe | $PR_PAIR |"
+            echo "| Browser, compatibility, and network policy tests | $BROWSER_TESTS |"
+            echo "| Virtual Host and USB transport tests | $USB_TESTS |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "$TRUSTED_TESTS" = success &&
+          test "$PR_PAIR" = success &&
+          test "$BROWSER_TESTS" = success &&
+          test "$USB_TESTS" = success
 
   finalize:
     name: Publish immutable preview state and PR result
