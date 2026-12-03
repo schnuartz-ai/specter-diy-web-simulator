@@ -1,0 +1,59 @@
+{
+  "artifact_set_sha256": "4daee68e33bbc3fb5f998882ccae390097143b035f7110028a638590441b37fd",
+  "artifacts": {
+    "micropython.data": {
+      "bytes": 22486,
+      "sha256": "90f1441e57663a08eb47a5e160eeb7bfe2fcb454a6ae508f8a92b9fb0f3d86eb"
+    },
+    "micropython.wasm": {
+      "bytes": 9021896,
+      "sha256": "545ccbe87778be81776ecb8ff41db62a5340f1d0256fb43488fb96a1f53dc326"
+    },
+    "micropython.js": {
+      "bytes": 430974,
+      "sha256": "285d378a5fb92540346ca64d868c33309dc1fd6009f80c14ac61f2a2e6342a30"
+    }
+  },
+  "branch": null,
+  "build_type": "Browser / WebAssembly",
+  "built_at": "2026-12-03T16:18:28.960753+00:00",
+  "capabilities": {
+    "smartcard": true,
+    "smartcard_type": "MemoryCard"
+  },
+  "experimental": true,
+  "firmware_version": "1.10.5",
+  "simulator": {
+    "commit": "995a1e9265328073735c5e2b34ed30ca97145406",
+    "repository": "schnuartz-ai/specter-diy-web-simulator",
+    "url": "https://github.com/schnuartz-ai/specter-diy-web-simulator"
+  },
+  "source": {
+    "commit": "57d26eaf08f514e469eb5e69f15d8333dfb8a846",
+    "repository": "schnuartz-ai/specter-diy",
+    "url": "https://github.com/schnuartz-ai/specter-diy"
+  },
+  "toolchain": "Emscripten 3.1.74",
+  "trusted_runtime": {
+    "source": {
+      "repository": "schnuartz-ai/specter-diy",
+      "commit": "2274c82c9d33cbc3871a015ab154b77f09a16e82",
+      "ref": "master"
+    },
+    "frozen_source": {
+      "commit": "57d26eaf08f514e469eb5e69f15d8333dfb8a846",
+      "file_count": 77,
+      "path": "src",
+      "repository": "schnuartz-ai/specter-diy",
+      "tree_sha256": "d3037d01a048c6bb8262631644f972baece4035b3d4eff5cdf81543137c2696c"
+    },
+    "simulator": {
+      "repository": "schnuartz-ai/specter-diy-web-simulator",
+      "commit": "995a1e9265328073735c5e2b34ed30ca97145406"
+    },
+    "artifact": {
+      "bytes": 430974,
+      "sha256": "285d378a5fb92540346ca64d868c33309dc1fd6009f80c14ac61f2a2e6342a30"
+    }
+  }
+}

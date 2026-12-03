@@ -1,14 +1,27 @@
 {
-  "failed_source_sha": "57d26eaf08f514e469eb5e69f15d8333dfb8a846",
-  "firmware_url": null,
-  "latest_run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/46691572572",
+  "failed_source_sha": null,
+  "firmware_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/47147902917/artifacts/15747607577",
+  "latest_run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/47147902917",
   "pr_number": 13,
-  "preview_url": null,
-  "request_id": "specter-pr-13-57d26eaf08f514e469eb5e69f15d8333dfb8a846-20261201190000-1",
-  "run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/46691572572",
+  "preview_url": "https://schnuartz-ai.github.io/specter-diy-web-simulator/pr/13/57d26eaf08f514e469eb5e69f15d8333dfb8a846-47147902917-1/",
+  "request_id": "specter-pr-13-57d26eaf08f514e469eb5e69f15d8333dfb8a846-20261203161252-1",
+  "run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/47147902917",
   "source_repository": "schnuartz-ai/specter-diy",
   "source_sha": "57d26eaf08f514e469eb5e69f15d8333dfb8a846",
   "source_updated_at": "2026-11-26T17:13:02.000000Z",
-  "status": "failure",
-  "successful_previews": []
+  "status": "success",
+  "successful_previews": [
+    {
+      "firmware_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/47147902917/artifacts/15747607577",
+      "head_sha": "57d26eaf08f514e469eb5e69f15d8333dfb8a846",
+      "preview_url": "https://schnuartz-ai.github.io/specter-diy-web-simulator/pr/13/57d26eaf08f514e469eb5e69f15d8333dfb8a846-47147902917-1/",
+      "request_id": "specter-pr-13-57d26eaf08f514e469eb5e69f15d8333dfb8a846-20261203161252-1",
+      "run_attempt": 1,
+      "run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/47147902917",
+      "simulator_sha": "995a1e9265328073735c5e2b34ed30ca97145406",
+      "source_repository": "schnuartz-ai/specter-diy",
+      "source_updated_at": "2026-11-26T17:13:02.000000Z",
+      "workflow_run_id": 47147902917
+    }
+  ]
 }
