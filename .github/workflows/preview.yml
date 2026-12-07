@@ -243,12 +243,13 @@ jobs:
         run: |
           python3 test/run_native_tests.py
           python3 -m compileall src test
-          make test
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@da36cb69b1c3247ad7a1f931ebfd954a1105ef14 # v14
-      - name: Build Unix simulator and STM32 firmware from the verified source SHA
+      # make test depends on unix and frozen-import-smoke; run test and disco
+      # in one Make invocation so the Unix build is not repeated in a different shell.
+      - name: Build and test Unix simulator and STM32 firmware from the verified source SHA
         working-directory: specter-diy
-        run: nix develop -c make unix disco
+        run: nix develop --no-update-lock-file -c make test disco
       - name: Record and stage firmware provenance
         id: record_firmware
         run: python3 simulator/web/tools/record_firmware.py
