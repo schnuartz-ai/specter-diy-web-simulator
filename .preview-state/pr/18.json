@@ -1,4 +1,7 @@
 {
+  "base_ref": "codex/auto-approval-e2e-base",
+  "base_repository": "schnuartz-ai/specter-diy",
+  "base_sha": "b20b7c3d89a46a1d38ceb814feff6ee12441cd97",
   "comment_state": {
     "approval": {
       "active": true,
@@ -6,5 +9,30 @@
       "created_at": "2026-12-21T11:48:38Z"
     },
     "bot_comment_id": 7911035212
-  }
+  },
+  "head_ref": "codex/auto-approval-e2e-source",
+  "head_repository": "schnuartz-ai/specter-diy",
+  "latest_action": "build",
+  "latest_request_id": "specter-pr-18-b8b22fede0a302ad8689ef59ebccf463a02a4063-50793968788-1",
+  "latest_source_sha": "b8b22fede0a302ad8689ef59ebccf463a02a4063",
+  "latest_source_updated_at": "2026-12-21T11:48:38.000000Z",
+  "run_attempt": 2,
+  "simulator_repository": "schnuartz-ai/specter-diy-web-simulator",
+  "simulator_sha": "ef5303e8de6ff4de7ab76eafabbdd046b35aeac1",
+  "status": "success",
+  "successful_previews": [
+    {
+      "firmware_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/50794001284/artifacts/17435326055",
+      "head_sha": "b8b22fede0a302ad8689ef59ebccf463a02a4063",
+      "preview_url": "https://schnuartz-ai.github.io/specter-diy-web-simulator/pr/18/b8b22fede0a302ad8689ef59ebccf463a02a4063-50794001284-2/",
+      "request_id": "specter-pr-18-b8b22fede0a302ad8689ef59ebccf463a02a4063-50793968788-1",
+      "run_attempt": 2,
+      "run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/50794001284",
+      "simulator_sha": "ef5303e8de6ff4de7ab76eafabbdd046b35aeac1",
+      "source_repository": "schnuartz-ai/specter-diy",
+      "source_updated_at": "2026-12-21T11:48:38.000000Z",
+      "workflow_run_id": 50794001284
+    }
+  ],
+  "workflow_run_id": 50794001284
 }
