@@ -14,8 +14,10 @@ if (os.environ.get("GITHUB_REPOSITORY") != "schnuartz-ai/specter-diy-web-simulat
 try:
     login = verify_machine_user(os.environ.get("SPECTER_PREVIEW_BOT_TOKEN", ""),
                                 os.environ.get("SPECTER_PREVIEW_BOT_LOGIN", ""))
-except (HTTPError, URLError, ValueError):
-    raise SystemExit("GitHub rejected the fork machine-user credential or login") from None
+except HTTPError as exc:
+    raise SystemExit(f"GitHub rejected fork machine-user authentication (HTTP {exc.code})") from None
+except (URLError, ValueError):
+    raise SystemExit("Fork machine-user connection failed or token and login do not match") from None
 if login.lower() != "specter-preview-bot":
     raise SystemExit("Unexpected fork machine user")
 print("Fork machine-user identity validated.")
