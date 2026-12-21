@@ -34,3 +34,8 @@ jobs:
         env:
           TEST_PERMISSION_TOKEN: ${{ steps.app-token.outputs.token }}
         run: python3 web/tests/fork-live-permission-test.py
+      - name: Validate the fork-only machine user token
+        env:
+          SPECTER_PREVIEW_BOT_TOKEN: ${{ secrets.SPECTER_PREVIEW_BOT_TOKEN }}
+          SPECTER_PREVIEW_BOT_LOGIN: ${{ vars.SPECTER_PREVIEW_BOT_LOGIN }}
+        run: python3 web/tests/fork-live-bot-test.py
