@@ -34,6 +34,10 @@ jobs:
         env:
           TEST_PERMISSION_TOKEN: ${{ steps.app-token.outputs.token }}
         run: python3 web/tests/fork-live-permission-test.py
+      - name: Test catch-up with live fork PR and real App permission
+        env:
+          TEST_PERMISSION_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: python3 web/tests/fork-live-catchup-test.py
       - name: Validate the fork-only machine user token
         env:
           SPECTER_PREVIEW_BOT_TOKEN: ${{ secrets.SPECTER_PREVIEW_BOT_TOKEN }}
