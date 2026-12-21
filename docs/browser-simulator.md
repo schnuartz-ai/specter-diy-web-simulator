@@ -299,6 +299,13 @@ Set up a dedicated GitHub App for this one status integration:
    Add the private key as the environment secret
    `SPECTER_FIRMWARE_STATUS_APP_PRIVATE_KEY`. Do not save this key as a
    repository-wide secret.
+   The trusted `auto-mode.yml` job also uses this environment and App: after
+   persisting `/build-auto` it creates a short-lived token restricted to
+   `specter-diy` and `Metadata: read` to recheck the approver's current
+   repository permission before dispatching a catch-up build. The separate
+   preview-comment bot does not need repository write access. App token or
+   permission-check failures prevent that catch-up dispatch; verify the App's
+   real installation access before enabling this in production.
 5. In the production Web Simulator repository's **Settings → Secrets and
    variables → Actions → Variables**, add
    `SPECTER_FIRMWARE_STATUS_APP_CLIENT_ID` with the App's Client ID. Set
