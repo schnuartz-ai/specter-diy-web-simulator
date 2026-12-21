@@ -14,7 +14,7 @@ from validate_preview_request import parse_time, canonical_time, preview_revisio
 
 
 MARKER = "<!-- specter-web-simulator-preview -->"
-TARGET_REPOSITORY = "cryptoadvance/specter-diy"
+TARGET_REPOSITORY = "schnuartz-ai/specter-diy"
 REPOSITORY_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 SHA_RE = re.compile(r"[a-f0-9]{40}\Z")
 LOGIN_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\Z")
@@ -245,12 +245,12 @@ def replace_managed_comment(repository, number, comments, expected_login, token,
 def report(request, pages, simulator_repository, simulator_sha, run_id, run_attempt,
            result, token, expected_login, request_fn=api, pull_fetcher=None):
     if request["base_repository"].lower() != TARGET_REPOSITORY:
-        raise ValueError("The preview reporter only writes to cryptoadvance/specter-diy")
+        raise ValueError("The preview reporter only writes to schnuartz-ai/specter-diy")
     if not REPOSITORY_RE.fullmatch(simulator_repository) or not SHA_RE.fullmatch(simulator_sha):
         raise ValueError("Invalid Web Simulator run identity")
     if result not in ("success", "failure", "cancelled", "deleted"):
         raise ValueError("Invalid final build result")
-    if simulator_repository.lower() != 'cryptoadvance/specter-diy-web-simulator':
+    if simulator_repository.lower() != 'schnuartz-ai/specter-diy-web-simulator':
         raise ValueError('Only the paired production Web Simulator may report upstream')
     verify_machine_user(token, expected_login, request_fn)
     state_path = pages / ".preview-state" / "pr" / f"{request['pr_number']}.json"
@@ -309,7 +309,7 @@ def report_capacity_evictions(pr_numbers, pages, simulator_repository, simulator
     """Replace stale PR comments after their previews were evicted for capacity."""
     if not REPOSITORY_RE.fullmatch(simulator_repository) or not SHA_RE.fullmatch(simulator_sha):
         raise ValueError("Invalid Web Simulator run identity")
-    if simulator_repository.lower() != 'cryptoadvance/specter-diy-web-simulator':
+    if simulator_repository.lower() != 'schnuartz-ai/specter-diy-web-simulator':
         raise ValueError('Only the paired production Web Simulator may report upstream')
     verify_machine_user(token, expected_login, request_fn)
     fetch = pull_fetcher or (lambda repository, number, auth: request_fn(

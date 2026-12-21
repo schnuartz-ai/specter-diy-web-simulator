@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # All callers share the trusted publishing concurrency group. Never force-push.
-[[ "$GITHUB_REPOSITORY" == "cryptoadvance/specter-diy-web-simulator" ]]
-[[ "$GITHUB_REF" == "refs/heads/main" && "$GITHUB_SERVER_URL" == "https://github.com" ]]
+[[ "$GITHUB_REPOSITORY" == "schnuartz-ai/specter-diy-web-simulator" ]]
+[[ "$GITHUB_REF" == "refs/heads/codex/auto-approval-e2e-simulator" && "$GITHUB_SERVER_URL" == "https://github.com" ]]
 [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,6}$ ]]
-[[ "$(git -C pages remote get-url --push --all origin)" == "https://github.com/cryptoadvance/specter-diy-web-simulator.git" ]]
+[[ "$(git -C pages remote get-url --push --all origin)" == "https://github.com/schnuartz-ai/specter-diy-web-simulator.git" ]]
 state=".preview-state/pr/"
 if [[ $# != 0 ]]; then
     [[ $# == 1 && "$1" == "--single-pr" ]]

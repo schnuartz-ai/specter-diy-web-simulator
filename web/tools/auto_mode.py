@@ -46,7 +46,7 @@ def valid_approval(number, comment_id, token, request_fn=api, *, expected_create
     username = (comment.get("user") or {}).get("login", "")
     if not isinstance(username, str) or not LOGIN.fullmatch(username):
         return None
-    query = """query($number:Int!) { repository(owner:"cryptoadvance",name:"specter-diy") {
+    query = """query($number:Int!) { repository(owner:"schnuartz-ai",name:"specter-diy") {
       pullRequest(number:$number) { state createdAt timelineItems(last:1,itemTypes:[REOPENED_EVENT]) {
         nodes { ... on ReopenedEvent { createdAt } } } } } }"""
     result = request_fn("POST", "/graphql", token, {"query": query, "variables": {"number": number}})
@@ -183,7 +183,7 @@ def catch_up(number, comment_id, original_sha, pages, read_token, dispatch_token
         raise
     if permission.get("permission") not in ("write", "maintain", "admin"):
         return "invalid-approval"
-    simulator = "cryptoadvance/specter-diy-web-simulator"
+    simulator = "schnuartz-ai/specter-diy-web-simulator"
     inputs = {
         "request_id": f"specter-pr-{number}-{sha}-{run_id}-{run_attempt}",
         "action": "build", "pr_number": str(number), "base_repository": TARGET_REPOSITORY,
@@ -199,7 +199,7 @@ def catch_up(number, comment_id, original_sha, pages, read_token, dispatch_token
 
 
 if __name__ == "__main__":
-    if os.environ.get("GITHUB_REPOSITORY", "").lower() != "cryptoadvance/specter-diy-web-simulator":
+    if os.environ.get("GITHUB_REPOSITORY", "").lower() != "schnuartz-ai/specter-diy-web-simulator":
         raise ValueError("auto-mode reporter must run in the production simulator")
     number, comment_id = int(os.environ["PR_NUMBER"]), int(os.environ["COMMENT_ID"])
     pages = Path(os.environ["PAGES_DIR"])
