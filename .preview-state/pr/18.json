@@ -13,26 +13,26 @@
   "head_ref": "codex/auto-approval-e2e-source",
   "head_repository": "schnuartz-ai/specter-diy",
   "latest_action": "build",
-  "latest_request_id": "specter-pr-18-b8b22fede0a302ad8689ef59ebccf463a02a4063-50793968788-1",
-  "latest_source_sha": "b8b22fede0a302ad8689ef59ebccf463a02a4063",
-  "latest_source_updated_at": "2026-12-21T11:48:38.000000Z",
-  "run_attempt": 2,
+  "latest_request_id": "specter-pr-18-0a372306ba2009c1e01ddd87291b76b3a41aae5f-51325263052-1",
+  "latest_source_sha": "0a372306ba2009c1e01ddd87291b76b3a41aae5f",
+  "latest_source_updated_at": "2026-12-23T11:51:48.000000Z",
+  "run_attempt": 1,
   "simulator_repository": "schnuartz-ai/specter-diy-web-simulator",
-  "simulator_sha": "ef5303e8de6ff4de7ab76eafabbdd046b35aeac1",
+  "simulator_sha": "a18522ca0f74a395efbb89db03d0c5cf6e112aa3",
   "status": "success",
   "successful_previews": [
     {
-      "firmware_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/50794001284/artifacts/17435326055",
-      "head_sha": "b8b22fede0a302ad8689ef59ebccf463a02a4063",
-      "preview_url": "https://schnuartz-ai.github.io/specter-diy-web-simulator/pr/18/b8b22fede0a302ad8689ef59ebccf463a02a4063-50794001284-2/",
-      "request_id": "specter-pr-18-b8b22fede0a302ad8689ef59ebccf463a02a4063-50793968788-1",
-      "run_attempt": 2,
-      "run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/50794001284",
-      "simulator_sha": "ef5303e8de6ff4de7ab76eafabbdd046b35aeac1",
+      "firmware_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/51325395629/artifacts/17658734003",
+      "head_sha": "0a372306ba2009c1e01ddd87291b76b3a41aae5f",
+      "preview_url": "https://schnuartz-ai.github.io/specter-diy-web-simulator/pr/18/0a372306ba2009c1e01ddd87291b76b3a41aae5f-51325395629-1/",
+      "request_id": "specter-pr-18-0a372306ba2009c1e01ddd87291b76b3a41aae5f-51325263052-1",
+      "run_attempt": 1,
+      "run_url": "https://github.com/schnuartz-ai/specter-diy-web-simulator/actions/runs/51325395629",
+      "simulator_sha": "a18522ca0f74a395efbb89db03d0c5cf6e112aa3",
       "source_repository": "schnuartz-ai/specter-diy",
-      "source_updated_at": "2026-12-21T11:48:38.000000Z",
-      "workflow_run_id": 50794001284
+      "source_updated_at": "2026-12-23T11:51:48.000000Z",
+      "workflow_run_id": 51325395629
     }
   ],
-  "workflow_run_id": 50794001284
+  "workflow_run_id": 51325395629
 }
