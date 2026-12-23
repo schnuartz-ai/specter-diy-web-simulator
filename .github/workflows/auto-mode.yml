@@ -41,6 +41,21 @@ jobs:
           SPECTER_PREVIEW_BOT_LOGIN: ${{ vars.SPECTER_PREVIEW_BOT_LOGIN }}
         run: python3 web/tools/auto_mode.py
 
+      - name: Wait for the fork PR head to change during approval persistence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 36); do
+            head=$(gh api repos/schnuartz-ai/specter-diy/pulls/18 --jq .head.sha)
+            if [[ "$head" != "b8b22fede0a302ad8689ef59ebccf463a02a4063" ]]; then
+              echo "Observed the new fork PR head before persisting approval."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The fork PR head did not change in time." >&2
+          exit 1
+
       - name: Persist PR comment state
         id: persist
         if: always() && steps.state.outcome == 'success'
