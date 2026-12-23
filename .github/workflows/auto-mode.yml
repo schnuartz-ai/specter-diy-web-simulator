@@ -4,6 +4,8 @@ name: Update PR auto-build mode
 on:
   push:
     branches: [codex/auto-approval-fork-test]
+    # Change this marker only when deliberately repeating the fork integration test.
+    paths: [web/tests/fork-pr13-reader-e2e-trigger.txt]
 
 permissions:
   contents: read
