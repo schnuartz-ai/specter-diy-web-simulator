@@ -14,7 +14,7 @@ from report_preview import (
 from publish_preview import _write_json
 
 SHA_RE = re.compile(r"[a-f0-9]{40}\Z")
-EXPECTED_SIMULATOR = "cryptoadvance/specter-diy-web-simulator"
+EXPECTED_SIMULATOR = "schnuartz-ai/specter-diy-web-simulator"
 PR_RUN_PATH = re.compile(r"@refs/pull/([1-9][0-9]*)/(?:merge|head)\Z")
 
 

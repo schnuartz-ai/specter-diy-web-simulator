@@ -46,7 +46,7 @@ def valid_approval(number, comment_id, token, request_fn=api, *, expected_create
     username = (comment.get("user") or {}).get("login", "")
     if not isinstance(username, str) or not LOGIN.fullmatch(username):
         return None
-    query = """query($number:Int!) { repository(owner:"cryptoadvance",name:"specter-diy") {
+    query = """query($number:Int!) { repository(owner:"schnuartz-ai",name:"specter-diy") {
       pullRequest(number:$number) { state createdAt timelineItems(last:1,itemTypes:[REOPENED_EVENT]) {
         nodes { ... on ReopenedEvent { createdAt } } } } } }"""
     result = request_fn("POST", "/graphql", token, {"query": query, "variables": {"number": number}})
@@ -183,7 +183,7 @@ def catch_up(number, comment_id, original_sha, pages, read_token, dispatch_token
         raise
     if permission.get("permission") not in ("write", "maintain", "admin"):
         return "invalid-approval"
-    simulator = "cryptoadvance/specter-diy-web-simulator"
+    simulator = "schnuartz-ai/specter-diy-web-simulator"
     inputs = {
         "request_id": f"specter-pr-{number}-{sha}-{run_id}-{run_attempt}",
         "action": "build", "pr_number": str(number), "base_repository": TARGET_REPOSITORY,
@@ -194,12 +194,12 @@ def catch_up(number, comment_id, original_sha, pages, read_token, dispatch_token
     # Reuse the preview's normal identity and live-PR validation contract.
     validate_request(inputs, simulator, read_token, lambda *_: pr)
     request_fn("POST", f"/repos/{simulator}/actions/workflows/preview.yml/dispatches",
-               dispatch_token, {"ref": "main", "inputs": inputs})
+               dispatch_token, {"ref": "codex/auto-approval-fork-test", "inputs": inputs})
     return "dispatched"
 
 
 if __name__ == "__main__":
-    if os.environ.get("GITHUB_REPOSITORY", "").lower() != "cryptoadvance/specter-diy-web-simulator":
+    if os.environ.get("GITHUB_REPOSITORY", "").lower() != "schnuartz-ai/specter-diy-web-simulator":
         raise ValueError("auto-mode reporter must run in the production simulator")
     number, comment_id = int(os.environ["PR_NUMBER"]), int(os.environ["COMMENT_ID"])
     pages = Path(os.environ["PAGES_DIR"])

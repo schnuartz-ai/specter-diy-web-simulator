@@ -1,44 +1,22 @@
 name: Update PR auto-build mode
 
+# Fork-only integration fixture for PR 13.
 on:
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        required: true
-        type: string
-      comment_id:
-        required: true
-        type: string
-      action:
-        required: true
-        type: choice
-        options: [set, clear]
-      head_sha:
-        description: PR head at original approval dispatch (optional for older callers)
-        required: false
-        type: string
-        default: ''
-      base_sha:
-        description: PR base at original approval dispatch (optional for older callers)
-        required: false
-        type: string
-        default: ''
+  push:
+    branches: [codex/auto-approval-fork-test]
 
 permissions:
   contents: read
 
 jobs:
   update:
-    if: github.repository == 'cryptoadvance/specter-diy-web-simulator' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.repository == 'schnuartz-ai/specter-diy-web-simulator' && github.ref == 'refs/heads/codex/auto-approval-fork-test'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    # The App key is restricted to this trusted default-branch environment.
-    environment: firmware-status
     permissions:
       contents: write
-      actions: write  # Dispatch only to this simulator after approval is persisted.
     env:
-      PR_NUMBER: ${{ inputs.pr_number }}
+      PR_NUMBER: ${{ '18' }}
       PAGES_DIR: ${{ github.workspace }}/pages
     concurrency:
       group: preview-publish-${{ github.repository }}
@@ -56,9 +34,9 @@ jobs:
       - name: Update auto-build mode display
         id: update
         env:
-          PR_NUMBER: ${{ inputs.pr_number }}
-          COMMENT_ID: ${{ inputs.comment_id }}
-          AUTO_MODE_ACTION: ${{ inputs.action }}
+          PR_NUMBER: ${{ '18' }}
+          COMMENT_ID: ${{ '7911025041' }}
+          AUTO_MODE_ACTION: ${{ 'set' }}
           SPECTER_PREVIEW_BOT_TOKEN: ${{ secrets.SPECTER_PREVIEW_BOT_TOKEN }}
           SPECTER_PREVIEW_BOT_LOGIN: ${{ vars.SPECTER_PREVIEW_BOT_LOGIN }}
         run: python3 web/tools/auto_mode.py
@@ -73,25 +51,73 @@ jobs:
             bash web/tools/commit_comment_state.sh --single-pr
           fi
 
+      - name: Warn when catch-up is not configured
+        if: ${{ !cancelled() && 'set' == 'set' && 'b8b22fede0a302ad8689ef59ebccf463a02a4063' != '' && vars.SPECTER_PERMISSION_APP_CLIENT_ID == '' }}
+        run: >-
+          echo "::warning title=Catch-up disabled::SPECTER_PERMISSION_APP_CLIENT_ID is not set, so catch-up is skipped.
+          A change made while the approval was being saved may not be built; comment /build on the PR to build it."
+
+  catch-up:
+    name: Catch up a changed PR head or base
+    # This job re-reads the persisted state from gh-pages: a failed display
+    # update does not suppress a live approval, and an approval that was never
+    # persisted is reported as superseded.
+    needs: update
+    # The client ID is added last, once the App, its environment secret and the
+    # branch restriction exist. Skipping the whole job until then keeps GitHub
+    # from creating an unprotected permission-reader environment.
+    if: >-
+      ${{ !cancelled() &&
+      github.repository == 'schnuartz-ai/specter-diy-web-simulator' &&
+      github.ref == 'refs/heads/codex/auto-approval-fork-test' &&
+      vars.SPECTER_PERMISSION_APP_CLIENT_ID != '' &&
+      'set' == 'set' && 'b8b22fede0a302ad8689ef59ebccf463a02a4063' != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # A separate read-only App, so this job never holds a key that can write.
+    environment: fork-auto-mode-test
+    permissions:
+      contents: read
+      actions: write  # Dispatch only to this simulator.
+    env:
+      PR_NUMBER: ${{ '18' }}
+      PAGES_DIR: ${{ github.workspace }}/pages
+    concurrency:
+      group: preview-publish-${{ github.repository }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Check out trusted simulator code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Load persisted PR state
+        run: bash web/tools/checkout_comment_state.sh
+      - name: Verify the test App is metadata-only
+        env:
+          APP_CLIENT_ID: ${{ vars.SPECTER_PERMISSION_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.SPECTER_TEST_APP_PRIVATE_KEY }}
+        run: python3 web/tests/fork-verify-reader-app.py
       - name: Create read-only Specter repository permission token
         id: permission-token
-        # A failed display update must not suppress a persisted, live approval.
-        if: ${{ !cancelled() && steps.persist.outcome == 'success' && inputs.action == 'set' && inputs.head_sha != '' }}
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
-          client-id: ${{ vars.SPECTER_FIRMWARE_STATUS_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SPECTER_FIRMWARE_STATUS_APP_PRIVATE_KEY }}
-          owner: cryptoadvance
+          client-id: ${{ vars.SPECTER_PERMISSION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SPECTER_TEST_APP_PRIVATE_KEY }}
+          owner: schnuartz-ai
           repositories: specter-diy
           permission-metadata: read
 
-      - name: Catch up if the PR head changed or base changed before approval was persisted
-        # A failed display update must not suppress a persisted, live approval.
-        if: ${{ !cancelled() && steps.persist.outcome == 'success' && steps.permission-token.outcome == 'success' && inputs.action == 'set' && inputs.head_sha != '' }}
+      - name: Check real permission lookup against the fork
         env:
-          COMMENT_ID: ${{ inputs.comment_id }}
-          APPROVED_HEAD_SHA: ${{ inputs.head_sha }}
-          APPROVED_BASE_SHA: ${{ inputs.base_sha }}
+          TEST_PERMISSION_TOKEN: ${{ steps.permission-token.outputs.token }}
+        run: python3 web/tests/fork-live-permission-test.py
+      - name: Catch up if the PR head changed or base changed before approval was persisted
+        env:
+          COMMENT_ID: ${{ '7911025041' }}
+          APPROVED_HEAD_SHA: ${{ 'b8b22fede0a302ad8689ef59ebccf463a02a4063' }}
+          APPROVED_BASE_SHA: ${{ 'b20b7c3d89a46a1d38ceb814feff6ee12441cd97' }}
           SPECTER_PREVIEW_BOT_TOKEN: ${{ secrets.SPECTER_PREVIEW_BOT_TOKEN }}
           SPECTER_PERMISSION_TOKEN: ${{ steps.permission-token.outputs.token }}
           GH_TOKEN: ${{ github.token }}

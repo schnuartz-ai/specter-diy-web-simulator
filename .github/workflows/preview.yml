@@ -65,6 +65,7 @@ permissions:
 jobs:
   validate:
     name: Validate paired Specter PR request
+    if: github.repository == 'schnuartz-ai/specter-diy-web-simulator' && inputs.pr_number == '18'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # Serialize the live reuse check with publication and capacity eviction.
@@ -98,7 +99,7 @@ jobs:
       - name: Validate event metadata against the live PR
         id: validate
         env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: codex/auto-approval-fork-test
           PREVIEW_INPUTS_JSON: ${{ toJSON(inputs) }}
           GH_TOKEN: ${{ github.token }}
         run: python3 web/tools/validate_preview_request.py
@@ -118,7 +119,7 @@ jobs:
       needs.validate.result == 'success' &&
       needs.validate.outputs.duplicate == 'false' &&
       needs.validate.outputs.action == 'build' &&
-      needs.validate.outputs.base_repository == 'cryptoadvance/specter-diy' &&
+      needs.validate.outputs.base_repository == 'schnuartz-ai/specter-diy' &&
       vars.SPECTER_FIRMWARE_STATUS_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -200,7 +201,7 @@ jobs:
           persist-credentials: false
       - name: Revalidate queued request before running PR code
         env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: codex/auto-approval-fork-test
           PREVIEW_INPUTS_JSON: ${{ toJSON(inputs) }}
           GH_TOKEN: ${{ github.token }}
         run: python3 simulator/web/tools/validate_preview_request.py
@@ -295,7 +296,7 @@ jobs:
       needs.validate.result == 'success' &&
       needs.validate.outputs.duplicate == 'false' &&
       needs.validate.outputs.action == 'build' &&
-      needs.validate.outputs.base_repository == 'cryptoadvance/specter-diy' &&
+      needs.validate.outputs.base_repository == 'schnuartz-ai/specter-diy' &&
       vars.SPECTER_FIRMWARE_STATUS_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -372,7 +373,7 @@ jobs:
           persist-credentials: false
       - name: Revalidate queued request before building runtime
         env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: codex/auto-approval-fork-test
           PREVIEW_INPUTS_JSON: ${{ toJSON(inputs) }}
           GH_TOKEN: ${{ github.token }}
         run: python3 simulator/web/tools/validate_preview_request.py
@@ -503,6 +504,13 @@ jobs:
           ref: 3cf3ecd58a97da0f2cc4b7586ca33abf02f68372
           path: virtual-host
           persist-credentials: false
+      - name: Check out unmodified production-contract unit tests
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ github.repository }}
+          ref: 11ff550fc2cbd25113449f7edcbe87caf5b118df
+          path: simulator-unit
+          persist-credentials: false
       - name: Download browser build payload
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -562,7 +570,7 @@ jobs:
           SIMULATOR_COMMIT: ${{ github.sha }}
           SIMULATOR_REPOSITORY: ${{ github.repository }}
         run: |
-          for test in simulator/web/tests/test-*.py; do
+          for test in simulator-unit/web/tests/test-*.py; do
             if [[ "$test" == *test-browser-manifest.py ]]; then
               continue
             fi
@@ -720,7 +728,7 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
       - name: Update the single machine-user preview comment
         id: report
-        if: needs.validate.outputs.base_repository == 'cryptoadvance/specter-diy' && steps.publish.outputs.applied == 'true' && steps.deployment.outcome == 'success'
+        if: needs.validate.outputs.base_repository == 'schnuartz-ai/specter-diy' && steps.publish.outputs.applied == 'true' && steps.deployment.outcome == 'success'
         env:
           REQUEST_ID: ${{ needs.validate.outputs.request_id }}
           ACTION: ${{ needs.validate.outputs.action }}
@@ -746,7 +754,7 @@ jobs:
           steps.prune-pages.outputs.evicted_pr_numbers != '[]' &&
           steps.publish.outputs.applied == 'true' &&
           steps.deployment.outcome == 'success' &&
-          needs.validate.outputs.base_repository == 'cryptoadvance/specter-diy' &&
+          needs.validate.outputs.base_repository == 'schnuartz-ai/specter-diy' &&
           steps.report.outcome == 'success' &&
           vars.SPECTER_PREVIEW_BOT_LOGIN != ''
         env:
@@ -758,7 +766,7 @@ jobs:
           SPECTER_PREVIEW_BOT_LOGIN: ${{ vars.SPECTER_PREVIEW_BOT_LOGIN }}
         run: python3 simulator/web/tools/report_preview.py
       - name: Persist managed comment IDs
-        if: always() && steps.publish.outcome == 'success' && needs.validate.outputs.base_repository == 'cryptoadvance/specter-diy'
+        if: always() && steps.publish.outcome == 'success' && needs.validate.outputs.base_repository == 'schnuartz-ai/specter-diy'
         run: bash simulator/web/tools/commit_comment_state.sh
       - name: Remove replaced PR firmware artifacts
         id: prune-firmware
@@ -768,7 +776,7 @@ jobs:
           steps.deployment.outcome == 'success' &&
           steps.publish.outputs.firmware_artifacts_to_prune != '[]' &&
           (steps.publish.outputs.applied != 'true' ||
-           needs.validate.outputs.base_repository != 'cryptoadvance/specter-diy' ||
+           needs.validate.outputs.base_repository != 'schnuartz-ai/specter-diy' ||
            steps.report.outcome == 'success')
         env:
           GITHUB_TOKEN: ${{ github.token }}
